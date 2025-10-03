@@ -1,0 +1,30 @@
+{
+  "name": "minecraft-browser-proxy",
+  "version": "1.0.0",
+  "description": "Minecraft 1.21.x browser client proxy",
+  "main": "server.js",
+  "bin": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build-windows": "pkg server.js --targets node18-win-x64 --output minecraft-proxy-windows.exe",
+    "build-mac": "pkg server.js --targets node18-macos-x64 --output minecraft-proxy-mac",
+    "build-linux": "pkg server.js --targets node18-linux-x64 --output minecraft-proxy-linux",
+    "build-all": "npm run build-windows && npm run build-mac && npm run build-linux"
+  },
+  "pkg": {
+    "assets": [
+      "public/**/*"
+    ]
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@types/node": "^22.13.11",
+    "express": "^5.1.0",
+    "minecraft-protocol": "^1.62.0",
+    "pkg": "^5.8.1",
+    "three": "^0.180.0",
+    "ws": "^8.18.3"
+  }
+}
