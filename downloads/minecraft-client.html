@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎮 Minecraft Browser Client</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Minecraft', monospace, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    #menu {
+      background: rgba(0, 0, 0, 0.85);
+      padding: 40px;
+      border-radius: 15px;
+      border: 3px solid #ffaa00;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      max-width: 500px;
+      width: 90%;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #ffaa00;
+      text-shadow: 3px 3px 6px rgba(0,0,0,0.7);
+      font-size: 28px;
+    }
+
+    .info-box {
+      background: rgba(76, 175, 80, 0.2);
+      border: 1px solid #4CAF50;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .info-box strong {
+      color: #4CAF50;
+    }
+
+    .input-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #aaa;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      background: #2a2a2a;
+      border: 2px solid #444;
+      color: #fff;
+      font-size: 15px;
+      border-radius: 6px;
+      transition: border-color 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #ffaa00;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 8px;
+      margin-top: 10px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    button:disabled {
+      background: #666;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    #status {
+      margin-top: 15px;
+      padding: 12px;
+      background: #222;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 13px;
+      min-height: 45px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .success { color: #4CAF50; }
+    .error { color: #f44336; }
+    .info { color: #2196F3; }
+    .warning { color: #ff9800; }
+  </style>
+</head>
+<body>
+  <div id="menu">
+    <h1>🎮 Minecraft Browser Client</h1>
+    
+    <div class="info-box">
+      <strong>✅ Running locally!</strong><br>
+      This connects to the proxy on YOUR computer, so Minecraft servers see YOUR real IP address (no VPN detection).
+    </div>
+
+    <div class="input-group">
+      <label for="username">Username:</label>
+      <input type="text" id="username" placeholder="Enter username" value="Player">
+    </div>
+
+    <div class="input-group">
+      <label for="server">Minecraft Server:</label>
+      <input type="text" id="server" placeholder="arch.mc or IP:PORT" value="arch.mc">
+    </div>
+
+    <div class="input-group">
+      <label for="version">Minecraft Version:</label>
+      <input type="text" id="version" placeholder="1.21.1" value="1.21.1">
+    </div>
+
+    <button id="connectBtn">Connect to Server</button>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    const ws = new WebSocket('ws://localhost:5000');
+    const statusEl = document.getElementById('status');
+    const connectBtn = document.getElementById('connectBtn');
+
+    function updateStatus(message, type) {
+      statusEl.textContent = message;
+      statusEl.className = type;
+    }
+
+    ws.onopen = () => {
+      updateStatus('✅ Connected to local proxy!', 'success');
+    };
+
+    ws.onerror = () => {
+      updateStatus('❌ Cannot connect to proxy. Make sure minecraft-proxy.exe is running!', 'error');
+      connectBtn.disabled = true;
+    };
+
+    ws.onclose = () => {
+      updateStatus('⚠️ Proxy disconnected. Restart minecraft-proxy.exe', 'warning');
+    };
+
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      console.log('Received:', data);
+
+      switch(data.type) {
+        case 'connect_success':
+          updateStatus('Connected to Minecraft server...', 'info');
+          break;
+        case 'login':
+          updateStatus('✅ Logged in! Joining world...', 'success');
+          break;
+        case 'spawn':
+          updateStatus('🌍 Spawned in world! You\'re playing!', 'success');
+          break;
+        case 'kicked':
+          updateStatus(`❌ Kicked: ${data.message}`, 'error');
+          break;
+        case 'error':
+          updateStatus(`❌ Error: ${data.message}`, 'error');
+          break;
+      }
+    };
+
+    connectBtn.addEventListener('click', () => {
+      const username = document.getElementById('username').value.trim();
+      const server = document.getElementById('server').value.trim();
+      const version = document.getElementById('version').value.trim();
+
+      if (!username || !server) {
+        updateStatus('❌ Please enter username and server', 'error');
+        return;
+      }
+
+      updateStatus('🔄 Connecting...', 'info');
+      connectBtn.disabled = true;
+
+      const [host, port] = server.includes(':') ? server.split(':') : [server, 25565];
+
+      ws.send(JSON.stringify({
+        type: 'connect',
+        host: host,
+        port: parseInt(port),
+        username: username,
+        version: version
+      }));
+
+      setTimeout(() => {
+        connectBtn.disabled = false;
+      }, 3000);
+    });
+  </script>
+</body>
+</html>

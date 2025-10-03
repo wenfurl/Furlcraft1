@@ -1,0 +1,52 @@
+HOW TO DOWNLOAD YOUR MINECRAFT CLIENT
+======================================
+
+You're currently viewing this on Replit. Here's how to download the files:
+
+METHOD 1: Download Individual Files (Recommended)
+--------------------------------------------------
+1. Look at the FILES panel on the left side of Replit
+2. Find the "download" folder
+3. Click on each file you need:
+   - minecraft-proxy-windows.exe (for Windows)
+   - minecraft-proxy-mac (for Mac)  
+   - minecraft-proxy-linux (for Linux)
+   - minecraft-client.html (required!)
+   - SETUP-GUIDE.txt (instructions)
+
+4. For each file:
+   - Click the file name
+   - Click the three dots (⋮) at the top right
+   - Select "Download"
+
+METHOD 2: Use the Terminal
+---------------------------
+If you have Explorer/Staff subscription:
+1. Click on the "Shell" tab at the bottom
+2. Run this command:
+   tar -czf minecraft-client.tar.gz download/*
+3. Download the minecraft-client.tar.gz file
+
+METHOD 3: Clone the Repl
+-------------------------
+1. Click "Fork" at the top
+2. This creates a copy in your account
+3. Download from your copy
+
+WHAT YOU NEED:
+==============
+At minimum, download:
+✅ minecraft-proxy-[YOUR-OS].exe/mac/linux
+✅ minecraft-client.html
+✅ SETUP-GUIDE.txt (for instructions)
+
+Then follow the SETUP-GUIDE.txt to run it on your device!
+
+WHY THIS WORKS:
+===============
+When you run the executable on YOUR device:
+- The proxy runs on YOUR computer
+- Uses YOUR IP address
+- arch.mc sees you as a regular player, NOT a VPN ✅
+
+No more "VPN Detected" kicks!
